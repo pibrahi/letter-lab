@@ -33,6 +33,11 @@
     },
     {
       "@type": "WebApplication",
+      "name": "Sight Words",
+      "url": "https://letterlab.cc/sight-words/"
+    },
+    {
+      "@type": "WebApplication",
       "name": "NumberLab",
       "url": "https://letterlab.cc/numbers/"
     }

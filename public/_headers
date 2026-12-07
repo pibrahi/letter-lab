@@ -1,7 +1,7 @@
 # Security headers for every path.
 #
-# Nothing on the site plays audio or uses speech, camera, location,
-# payment, or motion sensors — the activities are visual only — so every
+# Sight Words Quiz speaks using the browser’s built-in speech, without audio files.
+# The site does not use camera, location, payment, or motion sensors, so every
 # powerful feature below is denied. Cloudflare Web Analytics stays on,
 # so its beacon is the only host allowed outside 'self'.
 # img-src has no data: scheme; emoji favicons are same-origin SVG files.
