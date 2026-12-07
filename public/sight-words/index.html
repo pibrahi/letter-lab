@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sight Words — Letter Lab</title>
+<meta name="description" content="Practice spelling sight words or try a spoken quiz.">
+<link rel="canonical" href="https://letterlab.cc/sight-words/">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="../_shared/lab.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main class="game">
+  <header class="topbar">
+    <a class="home button" href="../" aria-label="Back to Letter Lab">🏠</a>
+    <div class="modes" role="group" aria-label="Game mode">
+      <button id="spellMode" type="button" aria-pressed="true">👀 Spell</button>
+      <button id="quizMode" type="button" aria-pressed="false">🔊 Quiz</button>
+    </div>
+    <span id="progress" class="progress"></span>
+  </header>
+  <section id="play" class="play">
+    <div id="prompt" class="prompt">
+      <div id="word" class="word"></div>
+      <button id="hear" class="button hear" type="button" aria-label="Hear the word again" hidden>🔊</button>
+      <div id="notice" class="notice" hidden>🔇 Sound isn't available</div>
+      <div id="slots" class="slots" aria-label="Answer"></div>
+      <div id="attempt" class="attempt"></div>
+    </div>
+    <div id="choices" class="choices"></div>
+  </section>
+  <section id="start" class="screen" hidden><button id="startButton" class="button big" type="button" aria-label="Start quiz">▶ Start</button></section>
+  <section id="end" class="screen" hidden>
+    <div id="score" class="score"></div>
+    <div class="end-actions"><button id="again" class="button big" type="button" aria-label="Play again">🔁</button><a class="button big" href="../" aria-label="Back to Letter Lab">🏠</a></div>
+  </section>
+  <div id="status" class="sr-only" aria-live="polite"></div>
+</main>
+<script src="../_shared/lab.js"></script>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -36,7 +36,7 @@ module.exports = [
     rules: { 'no-unused-vars': ['error', { vars: 'local' }] },
   },
   {
-    files: ['public/memory-match/game.js', 'public/_shared/words.js', 'public/_shared/lab.js'],
+    files: ['public/memory-match/game.js', 'public/sight-words/words.js', 'public/_shared/words.js', 'public/_shared/lab.js'],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
   {
