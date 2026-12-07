@@ -1,35 +1,45 @@
 /* global SIGHT_WORDS, createSpellState, tapTile, checkSpelling, quizRound */
 try { applyGrownup(JSON.parse(localStorage.getItem('lab_dark') || 'false')); } catch { /* Keep the default theme. */ }
 const $ = id => document.getElementById(id);
-let mode = 'spell', index = 0, round = 0, score = 0, state, answer = '', locked = false, timer, voices = [], soundAvailable = true;
-const synth = window.speechSynthesis;
-function cancelSpeech() { try { if (synth) synth.cancel(); } catch { soundAvailable = false; } }
-function loadVoices() { try { if (synth) voices = synth.getVoices(); } catch { soundAvailable = false; } }
-if (synth) { loadVoices(); synth.addEventListener('voiceschanged', loadVoices); } else soundAvailable = false;
+let mode = 'spell', index = 0, round = 0, score = 0, state, answer = '', locked = false, timer;
+// Standard QWERTY rows; ⌫ and ✓ sit at the ends of the bottom row.
+const QWERTY_ROWS = ['qwertyuiop', 'asdfghjkl', '⌫zxcvbnm✓'].map(row => [...row]);
+// Pre-recorded clips (Kokoro-82M, voice af_heart), one MP3 per sight word.
+// One player element is used for every clip: once the ▶ Start tap has played it, iOS Safari lets the same element play again later.
+const player = new Audio();
+player.preload = 'auto';
+const preloader = new Audio();
+preloader.preload = 'auto';
+let playerWord = null, audioBroken = false;
+function clipUrl(word) { return `audio/${word === 'I' ? 'capital-i' : word}.mp3`; }
+function stopAudio() { try { player.pause(); } catch { /* ignore */ } }
+function audioFailed() {
+  audioBroken = true;
+  if (mode === 'quiz' && !$('play').hidden) showFallback();
+}
+player.addEventListener('error', audioFailed);
+function playClip(word) {
+  if (audioBroken) { showFallback(); return; }
+  if (playerWord !== word) { player.src = clipUrl(word); playerWord = word; }
+  else { try { player.currentTime = 0; } catch { /* not seekable yet */ } }
+  let promise;
+  try { promise = player.play(); } catch { audioFailed(); return; }
+  if (promise && promise.catch) promise.catch(error => {
+    // Blocked autoplay is not a broken clip; the 🔊 button (a user gesture) can still play it.
+    if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) return;
+    audioFailed();
+  });
+}
+function preloadNext() {
+  if (mode !== 'quiz') return;
+  const words = quizRound(round);
+  const next = index + 1 < words.length ? words[index + 1] : quizRound(round + 1)[0];
+  try { preloader.src = clipUrl(next); preloader.load(); } catch { /* ignore */ }
+}
+// iOS Safari only lets audio start from a user gesture. The ▶ Start tap calls render(), which plays the first clip on this
+// same player inside the tap; one reused element stays unlocked for later automatic plays.
 function currentWord() { return mode === 'spell' ? SIGHT_WORDS[index] : quizRound(round)[index]; }
-function showFallback() { $('notice').hidden = soundAvailable; $('word').textContent = soundAvailable ? '' : currentWord(); }
-function englishVoice() {
-  if (typeof SpeechSynthesisVoice === 'undefined') return null;
-  return voices.find(voice => voice instanceof SpeechSynthesisVoice && /^en-US\b/i.test(voice.lang))
-    || voices.find(voice => voice instanceof SpeechSynthesisVoice && /^en[-_]/i.test(voice.lang)) || null;
-}
-function speak() {
-  if (!soundAvailable || !window.SpeechSynthesisUtterance) { soundAvailable = false; showFallback(); return; }
-  try {
-    cancelSpeech();
-    const utterance = new SpeechSynthesisUtterance(currentWord());
-    utterance.lang = 'en-US';
-    const voice = englishVoice();
-    if (voice) utterance.voice = voice;
-    utterance.rate = 0.8;
-    utterance.onerror = event => {
-      if (event.error === 'canceled' || event.error === 'interrupted' || event.error === 'not-allowed') return;
-      // The engine could not speak (e.g. no voices installed): show the word so the child can still play.
-      soundAvailable = false; if (mode === 'quiz' && !$('play').hidden) showFallback();
-    };
-    synth.speak(utterance);
-  } catch { soundAvailable = false; showFallback(); }
-}
+function showFallback() { $('notice').hidden = !audioBroken; $('word').textContent = audioBroken ? currentWord() : ''; }
 function cased(value) { const word = currentWord(); return [...value].map((letter, i) => word[i] && word[i].toLowerCase() === letter.toLowerCase() ? word[i] : letter).join(''); }
 function slots(value, complete = false) {
   value = cased(value);
@@ -42,7 +52,7 @@ function slots(value, complete = false) {
 function showScreen(name) { for (const id of ['play', 'start', 'end']) $(id).hidden = id !== name; }
 function celebrate() { launchConfetti(document.body.classList.contains('grownup')); }
 function advance(delay) { locked = true; timer = setTimeout(() => { index++; if (index === (mode === 'spell' ? 50 : 10)) finish(); else render(); }, delay); }
-function finish() { locked = true; cancelSpeech(); showScreen('end'); $('progress').textContent = ''; $('score').textContent = mode === 'spell' ? '⭐' : `${score} / 10`; $('status').textContent = mode === 'spell' ? 'All done!' : `Score: ${score} out of 10`; }
+function finish() { locked = true; stopAudio(); showScreen('end'); $('progress').textContent = ''; $('score').textContent = mode === 'spell' ? '⭐' : `${score} / 10`; $('status').textContent = mode === 'spell' ? 'All done!' : `Score: ${score} out of 10`; }
 function render() {
   locked = false; answer = ''; $('attempt').textContent = ''; showScreen('play');
   $('progress').textContent = `${index + 1} / ${mode === 'spell' ? 50 : 10}`;
@@ -67,14 +77,21 @@ function render() {
       button.dataset.id = tile.id; $('choices').append(button);
     }
   } else {
+    $('word').textContent = '';
     showFallback(); $('status').textContent = 'Listen and spell the word.';
-    for (const key of [...'abcdefghijklmnopqrstuvwxyz', '⌫', '✓']) {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'key'; button.textContent = key;
-      if (key === '⌫') button.setAttribute('aria-label', 'Backspace');
-      if (key === '✓') button.setAttribute('aria-label', 'Check spelling');
-      button.addEventListener('click', () => inputKey(key)); $('choices').append(button);
+    for (const row of QWERTY_ROWS) {
+      const rowEl = document.createElement('div'); rowEl.className = 'key-row';
+      for (const key of row) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'key';
+        if (key === '⌫') { button.setAttribute('aria-label', 'Backspace'); button.classList.add('key-back'); button.textContent = '⌫'; }
+        else if (key === '✓') { button.setAttribute('aria-label', 'Check spelling'); button.classList.add('key-check'); button.textContent = '✓'; }
+        else button.textContent = key;
+        button.addEventListener('click', () => inputKey(key)); rowEl.append(button);
+      }
+      $('choices').append(rowEl);
     }
-    speak();
+    playClip(currentWord());
+    preloadNext();
   }
 }
 function inputKey(key) {
@@ -84,20 +101,20 @@ function inputKey(key) {
     if (!answer) return;
     const correct = checkSpelling(answer, currentWord());
     if (correct) { score++; slots(currentWord(), true); $('status').textContent = 'Well done!'; celebrate(); }
-    else { $('attempt').textContent = cased(answer); slots(currentWord(), true); $('status').textContent = `The word is: ${currentWord()}`; speak(); }
+    else { $('attempt').textContent = cased(answer); slots(currentWord(), true); $('status').textContent = `The word is: ${currentWord()}`; playClip(currentWord()); }
     advance(correct ? 1200 : 2000); return;
   } else if (/^[a-z]$/.test(key) && answer.length < currentWord().length) answer += key;
   slots(answer);
 }
 function switchMode(next) {
-  clearTimeout(timer); cancelSpeech(); mode = next; index = 0; round = 0; score = 0; locked = false;
+  clearTimeout(timer); stopAudio(); mode = next; index = 0; round = 0; score = 0; locked = false;
   $('spellMode').setAttribute('aria-pressed', String(mode === 'spell')); $('quizMode').setAttribute('aria-pressed', String(mode === 'quiz'));
   if (mode === 'spell') render(); else { showScreen('start'); $('progress').textContent = ''; $('status').textContent = 'Start the quiz.'; }
 }
 $('spellMode').addEventListener('click', () => switchMode('spell'));
 $('quizMode').addEventListener('click', () => switchMode('quiz'));
 $('startButton').addEventListener('click', render);
-$('hear').addEventListener('click', speak);
+$('hear').addEventListener('click', () => playClip(currentWord()));
 $('again').addEventListener('click', () => { index = 0; score = 0; if (mode === 'quiz') round++; render(); });
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;

@@ -1,0 +1,27 @@
+# Sight Words Quiz audio
+
+One short MP3 per sight word (mono, 24 kHz, 64 kbps), named after the word.
+`capital-i.mp3` is the word "I", so no two files differ only by letter case.
+
+iOS Safari only allows audio to start from a tap. The ▶ Start tap plays the first
+clip on the page's single audio element, which unlocks that element for the later
+automatic plays. There is no browser speech synthesis.
+
+## How they were made
+
+- Model: **Kokoro-82M v1.0** (https://huggingface.co/hexgrad/Kokoro-82M), run
+  offline on CPU with the `kokoro-onnx` package. No cloud TTS service was used.
+- Voice: **af_heart** (American English, female; rated "A" overall in Kokoro's VOICES.md).
+- Speed 0.85 for a slightly slow, clear reading. Leading and trailing silence trimmed,
+  short fades, loudness levelled across the 50 clips, MP3 via LAME.
+- The word **"a"** is read as the unstressed sight word ("uh", as in "a fish"), not the
+  letter name "ay". Kokoro reads a lone "a" as the letter name, so this clip was cut
+  from a reading of "a fish" just before the "f".
+- The word **"I"** is read as "eye".
+
+## Licence
+
+Kokoro-82M model weights and voice files are released under the **Apache License 2.0**
+(see the model card). Apache-2.0 does not restrict the audio the model generates.
+The model's training data is described by its authors as permissive/non-copyrighted
+audio; the generated clips here are synthetic readings of single English words.

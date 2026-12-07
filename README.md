@@ -52,13 +52,13 @@ Grownup settings offer 3, 4 or 6 pairs. Earn up to three stars per board; lifeti
 ---
 
 ### 👀 Sight Words `3+`
-Practice copying 50 familiar words with letter tiles, or try a spoken spelling quiz in rounds of ten. The quiz uses the browser’s built-in speech, with no audio files.
+Practice copying 50 familiar words with letter tiles, or try a spoken spelling quiz in rounds of ten. The quiz plays pre-recorded word clips from this site (`public/sight-words/audio/`, one MP3 per word, generated offline with Kokoro-82M, voice af_heart; see `audio/LICENSE.txt` there). The quiz keyboard is a standard QWERTY layout.
 
 ---
 
 ## Design principles
 
-- **Built-in speech only** — Sight Words Quiz speaks words using the browser; there are no audio files
+- **Self-hosted audio only** — Sight Words Quiz plays pre-recorded clips served from this site; no speech synthesis and no third-party audio
 - **No accounts** — nothing to sign up for, nothing to log in to
 - **No data collection** — progress is stored in browser localStorage only, never transmitted
 - **No ads** — ever

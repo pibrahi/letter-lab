@@ -18,9 +18,14 @@
 .tile { width: 64px; height: 64px; font-size: 2rem; }
 .tile[aria-disabled='true'] { opacity: .35; }
 .tile.hint { outline: 5px solid var(--present); outline-offset: 2px; }
-.choices.keyboard { display: grid; grid-template-columns: repeat(7, 1fr); width: min(100%, 510px); gap: 4px; }
-@media (max-width: 340px) { .game { padding: 8px 4px; } .choices.keyboard { gap: 3px; } .key { border-width: 2px; } }
-.key { height: 54px; min-width: 0; font-size: 1.35rem; }
+.choices.keyboard { display: flex; flex-direction: column; gap: 6px; width: min(100%, 560px); --key-gap: 4px; }
+.key-row { display: flex; justify-content: center; gap: var(--key-gap); width: 100%; }
+/* Middle row is inset by half a key on each side, like a real QWERTY keyboard. */
+.key-row:nth-child(2) { padding: 0 calc((100% - 9 * var(--key-gap)) / 20); }
+@media (max-width: 340px) { .game { padding: 8px 4px; } .choices.keyboard { --key-gap: 3px; } .key { border-width: 2px; } }
+.key { flex: 1 1 0; height: 60px; min-width: 0; padding: 0; font-size: clamp(1rem, 4.6vw, 1.6rem); }
+.key-back, .key-check { flex-grow: 1.5; }
+.key-check { background: var(--correct); color: var(--correct-txt); border-color: var(--correct-b); }
 .hear { width: 72px; height: 64px; font-size: 2rem; }
 .notice, .attempt { font: 700 .8rem var(--font-mono); color: var(--text2); text-align: center; }
 .attempt { text-decoration: line-through; }
@@ -35,11 +40,15 @@
   .play { flex-direction: row; gap: 12px; }
   .prompt { flex: 1; min-width: 0; gap: 5px; }
   .choices { flex: 1; }
-  .choices.keyboard { flex: 1.7; }
   .word { font-size: 3rem; }
   .slot { width: 39px; height: 45px; font-size: 1.5rem; }
   .tile { width: 52px; height: 52px; font-size: 1.5rem; }
-  .key { height: 45px; font-size: 1.1rem; }
+  .key { height: 48px; font-size: 1.2rem; }
+  .choices.keyboard { flex: 1.7; gap: 5px; }
+  /* Quiz only: stack the speaker/answer above a full-width QWERTY keyboard so the 10 keys per row stay big. */
+  .play:has(> .choices.keyboard) { flex-direction: column; gap: 8px; }
+  .play:has(> .choices.keyboard) .prompt { flex: none; flex-direction: row; gap: 14px; }
+  .play:has(> .choices.keyboard) .choices.keyboard { flex: none; }
   .hear { height: 48px; width: 58px; font-size: 1.5rem; }
   .notice, .attempt { font-size: .65rem; }
 }

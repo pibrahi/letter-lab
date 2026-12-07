@@ -1,4 +1,4 @@
-/* global document, window, innerWidth, innerHeight, getComputedStyle */
+/* global document, window, innerWidth, innerHeight, getComputedStyle, KeyboardEvent */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -10,7 +10,7 @@ test('Sight Words screens fit supported viewports in both themes', {timeout:9000
   const executablePath = process.env.CHROME_PATH || '/usr/bin/google-chrome';
   if (!fs.existsSync(executablePath)) { assert.ok(!process.env.CI, `Chrome not found at ${executablePath}; set CHROME_PATH`); t.skip('Chrome not available'); return; }
   const root = path.resolve('public');
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2'};
+  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.mp3':'audio/mpeg'};
   const server = http.createServer(async (req, res) => {
     try {
       let file = path.resolve(root, `.${decodeURIComponent(new URL(req.url, 'http://localhost').pathname)}`);
@@ -58,7 +58,33 @@ test('Sight Words screens fit supported viewports in both themes', {timeout:9000
           [...document.querySelectorAll('.tile')].find(el => el.textContent.toLowerCase() === word[0].toLowerCase()).click(); inspect('mid word');
           if (word.length === 1) window.__advance();
         }
-        document.getElementById('quizMode').click(); inspect('start'); document.getElementById('startButton').click();
+        document.getElementById('quizMode').click(); inspect('start');
+        // QWERTY keyboard: three standard rows with ⌫ and ✓ at the ends of the bottom row.
+        document.getElementById('startButton').click();
+        const rows = [...document.querySelectorAll('#choices .key-row')].map(row => [...row.children].map(key => key.getAttribute('aria-label') === 'Backspace' ? '⌫' : key.getAttribute('aria-label') === 'Check spelling' ? '✓' : key.textContent).join(''));
+        if (JSON.stringify(rows) !== JSON.stringify(['qwertyuiop', 'asdfghjkl', '⌫zxcvbnm✓'])) errors.push(`keyboard rows ${rows.join(' / ')}`);
+        const keys = [...document.querySelectorAll('#choices .key')];
+        const rects = keys.map(key => key.getBoundingClientRect());
+        for (const r of rects) {
+          if (r.height < 44) errors.push(`key only ${Math.round(r.height)}px tall`);
+          if (r.width < 26) errors.push(`key only ${Math.round(r.width)}px wide`);
+        }
+        for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+          const a = rects[i], b = rects[j];
+          if (a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5) errors.push('keys overlap');
+        }
+        // Rows are stacked top to bottom in order and keys within a row share a line.
+        const rowTops = [...document.querySelectorAll('#choices .key-row')].map(row => row.getBoundingClientRect().top);
+        if (!(rowTops[0] < rowTops[1] && rowTops[1] < rowTops[2])) errors.push('rows out of order');
+        // Typed letters appear in the answer slots, including from a physical keyboard.
+        [...keys].find(key => key.textContent === 't').click();
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'h', bubbles: true}));
+        const typed = [...document.querySelectorAll('#slots .slot')].map(slot => slot.textContent).join('');
+        if (typed !== 'th') errors.push(`typed "${typed}"`);
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true}));
+        if ([...document.querySelectorAll('#slots .slot')].map(slot => slot.textContent).join('') !== 't') errors.push('physical Backspace failed');
+        // Start this round over so later steps begin with an empty answer.
+        document.getElementById('quizMode').click(); document.getElementById('startButton').click();
         document.querySelector('.key').click(); inspect('quiz typing'); document.querySelector('[aria-label="Check spelling"]').click(); inspect('quiz wrong');
         for (let i = 0; i < 10; i++) { window.__advance(); if (i < 9) { document.querySelector('.key').click(); document.querySelector('[aria-label="Check spelling"]').click(); } }
         inspect('end'); return errors;
