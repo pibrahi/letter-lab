@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 // Exercise the real runner with a small DOM and a manually advanced clock.
-function setup({theme = 'dino', reduced = false, challenge} = {}) {
+function setup({theme = 'dino', reduced = false, tier = 0, challenge} = {}) {
   let focused = null, saves = 0, confetti = 0;
   class Element {
     constructor(tag = 'div') {
@@ -26,7 +26,7 @@ function setup({theme = 'dino', reduced = false, challenge} = {}) {
   const ids = Object.fromEntries(['level','picture','actions','status','play','end','parade','again'].map(id => [id, new Element()]));
   const timers = [], stars = [], requests = [];
   const skill = theme === 'dino' ? 'counting' : 'addition';
-  const state = {floorTier:0, grownup:true, skills:{[skill]:{tier:0, hintLevel:0}}};
+  const state = {floorTier:0, grownup:true, skills:{[skill]:{tier, hintLevel:0}}};
   const engine = {
     makeChallenge(tier, rng, opts) {
       requests.push({tier, opts});
@@ -36,7 +36,7 @@ function setup({theme = 'dino', reduced = false, challenge} = {}) {
     dotPattern:() => [[0.5,0.5]],
   };
   const context = {
-    NumberLab:{levels:{levelLabel:() => 'G mode'}, store:{load:() => state, save:s => { saves++; return s; }},
+    NumberLab:{levels:{levelLabel:() => '🌱 G mode', tierById:() => ({icon:'🌱'})}, store:{load:() => state, save:s => { saves++; return s; }},
       adapt:{recordAnswer:(s, correct, opts) => { assert.equal(opts.floor, 0); return {state:{...s, last:correct}}; }}, counting:engine},
     document:{getElementById:id => ids[id], createElement:tag => new Element(tag)},
     window:{matchMedia:() => ({matches:reduced})},
@@ -103,12 +103,34 @@ for (const [left,right] of [[4,2], [1,10], [99,98]]) {
     for (const [i,value] of [left,right].entries()) {
       const cls = i === 0 ? 'compare-a' : 'compare-b';
       assert.ok(row.children[i].classes.has(cls));
-      assert.ok(game.ids.actions.children[i].classes.has(cls));
-      assert.equal(game.ids.actions.children[i].dataset.value, value);
+      const button = game.ids.actions.children.find(b => b.dataset.value === value);
+      assert.ok(button.classes.has(cls));
       if (value > 10) assert.equal(row.children[i].textContent, String(value));
       else assert.equal(row.children[i].children.length, value);
     }
-    game.ids.actions.children[[left,right].indexOf(Math.max(left,right))].click();
+    game.ids.actions.children.find(b => b.dataset.value === Math.max(left,right)).click();
     assert.equal(game.stars.at(-1), 1);
   });
 }
+
+
+test('count choices are sorted and dots appear only in G mode', () => {
+  for (const tier of [0, 1]) {
+    const game = setup({tier, challenge:{type:'count', tier, count:2, answer:2, choices:[3,1,2]}});
+    assert.deepEqual(game.ids.actions.children.map(b => b.dataset.value), [1,2,3]);
+    assert.equal(game.ids.actions.children.every(b => b.children.some(n => n.classes.has('dots'))), tier === 0);
+  }
+});
+test('wrong answers keep eggs and correct answers show one dinosaur', () => {
+  const wrong = setup();
+  const eggs = wrong.ids.picture.children[0];
+  wrong.ids.actions.children[0].click();
+  assert.equal(wrong.ids.picture.children[0], eggs);
+  assert.equal(wrong.ids.picture.children.some(n => n.classes.has('reward')), false);
+  assert.ok(wrong.ids.actions.children[0].classes.has('wrong'));
+  assert.ok(wrong.ids.actions.children[1].classes.has('pulse'));
+  const correct = setup();
+  correct.ids.actions.children[1].click();
+  assert.equal(correct.ids.picture.children.length, 1);
+  assert.equal(correct.ids.picture.children[0].textContent, '🦕');
+});

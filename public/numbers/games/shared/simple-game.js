@@ -1,6 +1,6 @@
 (function () {
   function start({skill, engine, item, theme}) {
-    const {levels, adapt, store, counting} = NumberLab;
+    const {levels, adapt, store} = NumberLab;
     const el = id => document.getElementById(id);
     let state = store.load(), challenge, submitted, round = 0, wins = 0, previous, previousKind;
     let keyboard = false;
@@ -11,11 +11,9 @@
     }
     // Fewer items are drawn bigger so small counts fill the picture.
     function group(amount, cls = '', size = amount, paired = false) {
-      const g = node('div', `items ${cls} ${size <= 5 ? 'size-s' : size <= 10 ? 'size-m' : 'size-l'}`);
-      // Paired groups share one column count so both sides draw items the same size.
-      const columns = Math.max(1, paired ? Math.min(size, 3) : Math.min(amount, 5));
-      g.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
-      g.style.setProperty('--columns', columns);
+      // Singles use dice-like rows (2x2, 3+3) so small counts stay big; ten-frame rows of five from 7 up.
+      const columns = paired ? Math.max(1, Math.min(size, 5)) : amount <= 3 ? Math.max(1, amount) : amount === 4 ? 2 : amount <= 6 ? 3 : 5;
+      const g = node('div', `items ${cls} columns-${columns} ${size <= 3 ? 'size-xl' : size <= 5 ? 'size-s' : size <= 10 ? 'size-m' : 'size-l'}`);
       for (let i = 0; i < amount; i++) g.append(node('span', 'item', item));
       return g;
     }
@@ -24,7 +22,6 @@
       let label;
       if (c.type === 'count') {
         scene.append(group(c.count)); label = 'How many eggs?';
-        if (c.tier <= 1 && state.skills[skill].hintLevel >= 2) scene.append(node('div', 'equation', c.count));
       } else if (c.type === 'more') {
         label = `Which is more, ${c.left} or ${c.right}?`;
         const row = node('div', 'comparison');
@@ -60,18 +57,17 @@
       previous = challenge.type;
       if (challenge.kind) previousKind = challenge.kind;
       submitted = false;
-      el('level').textContent = levels.levelLabel(s.tier);
+      el('level').textContent = levels.tierById(s.tier).icon;
+      el('level').setAttribute('aria-label', levels.levelLabel(s.tier));
       picture(); el('actions').replaceChildren();
-      const choices = challenge.type === 'more' ? [challenge.left, challenge.right] : challenge.choices;
-      choices.forEach((value, index) => {
+      const choices = [...challenge.choices].sort((a, b) => a - b);
+      choices.forEach(value => {
         const b = node('button', 'choice', value); b.type = 'button';
-        if (challenge.type === 'more') b.classList.add(index === 0 ? 'compare-a' : 'compare-b');
+        if (challenge.type === 'more') b.classList.add(value === challenge.left ? 'compare-a' : 'compare-b');
         b.dataset.value = value; b.setAttribute('aria-label', `Answer ${value}`);
-        if (s.tier <= 1 && value <= 10) {
+        if (s.tier === 0 && value <= 10) {
           const dots = node('span', 'dots'); dots.setAttribute('aria-hidden', 'true');
-          counting.dotPattern(value).forEach(([x,y]) => {
-            const dot = node('i', 'dot'); dot.style.left = `${x * 100}%`; dot.style.top = `${y * 100}%`; dots.append(dot);
-          }); b.append(dots);
+          for (let i = 0; i < value; i++) dots.append(node('i', 'dot')); b.append(dots);
         }
         b.addEventListener('click', event => answer(value, event)); el('actions').append(b);
       });
@@ -87,15 +83,17 @@
         b.setAttribute('aria-disabled', 'true');
         b.classList.add(Number(b.dataset.value) === challenge.answer ? 'correct' : 'faded');
         if (!correct && Number(b.dataset.value) === challenge.answer) b.classList.add('pulse');
+        if (!correct && Number(b.dataset.value) === value) b.classList.add('wrong');
       });
       if (correct) {
         wins++; renderStars(wins);
-        const reward = node('div', `reward ${theme}`, theme === 'dino' ? '🐣' : '🚀');
-        reward.setAttribute('aria-hidden', 'true'); el('picture').append(reward);
-        if (theme === 'dino') setTimeout(() => { reward.textContent = '🦕'; }, 450);
+        const reward = node('div', `reward ${theme}`, theme === 'dino' ? '🦕' : '🚀');
+        reward.setAttribute('aria-hidden', 'true');
+        if (theme === 'dino') el('picture').replaceChildren(reward);
+        else el('picture').append(reward);
       }
       el('status').textContent = correct ? 'Correct!' : `The answer is ${challenge.answer}.`;
-      setTimeout(next, correct ? 1050 : 1200);
+      setTimeout(next, correct ? 1050 : 1400);
     }
     function end() {
       el('play').hidden = true; el('end').hidden = false;

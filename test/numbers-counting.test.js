@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {makeChallenge, checkAnswer, dotPattern} = require('../public/numbers/engine/counting.js');
 const {TIERS} = require('../public/numbers/engine/levels.js');
 function seeded(seed) { return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; }
-const allowed = [['count','more'],['count','more'],['count','more','missing'],['missing','more'],['missing','more'],['missing','more']];
+const allowed = [['count'],['count'],['count','more','missing'],['missing','more'],['missing','more'],['missing','more']];
 for (const tier of TIERS) for (const hintLevel of [0,1,2]) {
   test(`counting properties tier ${tier.id}, hint ${hintLevel}`, () => {
     const rng = seeded(1234), duplicate = seeded(1234), seen = new Set();
