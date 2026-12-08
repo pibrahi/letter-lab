@@ -1,0 +1,26 @@
+# Sight Words Quiz audio
+
+One short MP3 per sight word (mono, 44.1 kHz, 96 kbps), named after the word.
+`capital-i.mp3` is the word "I", so no two files differ only by letter case.
+
+iOS Safari only allows audio to start from a tap. The ▶ Start tap plays the first
+clip on the page's single audio element, which unlocks that element for the later
+automatic plays. There is no browser speech synthesis.
+
+## How they were made
+
+- Service: **ElevenLabs** text-to-speech (https://elevenlabs.io).
+- Voice: **Matilda** (voice ID XrExE9yKIg1WjnnlVkGX), a premade ElevenLabs voice.
+- Model: **eleven_v4**.
+- Each word was generated on its own. Leading and trailing silence trimmed,
+  short fades, small padding at the start and end, mono MP3 via LAME.
+- The word **"a"** is read as the letter name "ay" (/eɪ/), using IPA input.
+- The word **"I"** is read as "eye".
+
+## Licence
+
+These clips were generated with ElevenLabs. The ElevenLabs plan used to generate
+them is unknown; ElevenLabs' terms for generated audio depend on the plan (for
+example, free-plan audio is for non-commercial use and requires attribution to
+elevenlabs.io). Check the account's plan before relying on commercial rights.
+The generated clips here are synthetic readings of single English words.

@@ -1,6 +1,6 @@
 # Security headers for every path.
 #
-# Sight Words Quiz speaks using the browser’s built-in speech, without audio files.
+# Sight Words Quiz plays pre-recorded word clips from this site (audio/…mp3); there is no third-party audio.
 # The site does not use camera, location, payment, or motion sensors, so every
 # powerful feature below is denied. Cloudflare Web Analytics stays on,
 # so its beacon is the only host allowed outside 'self'.
@@ -12,7 +12,7 @@
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY

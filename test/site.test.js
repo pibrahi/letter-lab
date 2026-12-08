@@ -93,6 +93,7 @@ test("content security policy is strict", () => {
     "style-src 'self'",
     "font-src 'self'",
     "img-src 'self'",
+    "media-src 'self'",
     "connect-src 'self' https://cloudflareinsights.com",
     "manifest-src 'self'",
     "frame-ancestors 'none'",
