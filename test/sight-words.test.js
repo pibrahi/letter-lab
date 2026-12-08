@@ -95,3 +95,51 @@ test('the end screen credits ElevenLabs with a plain, safe external link', () =>
   assert.doesNotMatch(html, /<link\b(?![^>]*rel="canonical")[^>]*\bhref="(?:https?:)?\/\//i);
   for (const file of ['game.css', 'game.js']) assert.doesNotMatch(fs.readFileSync(`public/sight-words/${file}`, 'utf8'), /url\(\s*['"]?(?:https?:)?\/\//i);
 });
+// Minimal model of Cloudflare's _headers semantics: rules apply in file order, a request inherits
+// every matching rule, a repeated header is joined with ", ", and "! Name" detaches what earlier rules set.
+function parseHeadersFile(text) {
+  const rules = [];
+  let current = null;
+  for (const raw of text.split(/\r?\n/)) {
+    if (!raw.trim() || raw.trim().startsWith('#')) continue;
+    if (!/^\s/.test(raw)) { current = {pattern: raw.trim(), ops: []}; rules.push(current); continue; }
+    const line = raw.trim();
+    if (line.startsWith('! ')) current.ops.push({detach: true, name: line.slice(2).trim().toLowerCase()});
+    else { const i = line.indexOf(':'); current.ops.push({detach: false, name: line.slice(0, i).trim().toLowerCase(), value: line.slice(i + 1).trim()}); }
+  }
+  return rules;
+}
+function patternMatches(pattern, path) {
+  const re = new RegExp(`^${pattern.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+  return re.test(path);
+}
+function mergedHeaders(text, path) {
+  const headers = new Map();
+  for (const rule of parseHeadersFile(text)) {
+    if (!patternMatches(rule.pattern, path)) continue;
+    for (const op of rule.ops) {
+      if (op.detach) { headers.delete(op.name); continue; }
+      headers.set(op.name, headers.has(op.name) ? `${headers.get(op.name)}, ${op.value}` : op.value);
+    }
+  }
+  return headers;
+}
+test('mp3 clips are served as audio/mpeg and keep every security header', () => {
+  const text = fs.readFileSync('public/_headers', 'utf8');
+  const rules = parseHeadersFile(text);
+  const star = rules.findIndex(r => r.pattern === '/*');
+  const mp3 = rules.findIndex(r => r.pattern === '/*.mp3');
+  assert.ok(mp3 > star && star >= 0, '/*.mp3 rule must come after /*');
+  const ops = rules[mp3].ops;
+  assert.deepEqual(ops.map(o => [o.detach, o.name, o.value]), [[true, 'content-type', undefined], [false, 'content-type', 'audio/mpeg']]);
+  const base = mergedHeaders(text, '/sight-words/');
+  for (const clip of ['/sight-words/audio/the.mp3', '/sight-words/audio/a.mp3', '/sight-words/audio/capital-i.mp3', '/sight-words/audio/an.mp3']) {
+    const h = mergedHeaders(text, clip);
+    assert.equal(h.get('content-type'), 'audio/mpeg', clip);
+    for (const [name, value] of base) if (name !== 'content-type') assert.equal(h.get(name), value, `${clip}: ${name}`);
+    assert.equal(h.get('x-content-type-options'), 'nosniff');
+    assert.match(h.get('content-security-policy'), /media-src 'self'/);
+  }
+  assert.equal(base.get('content-type'), 'text/html; charset=utf-8');
+  assert.equal(mergedHeaders(text, '/').get('content-type'), 'text/html; charset=utf-8');
+});
