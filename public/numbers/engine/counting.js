@@ -1,7 +1,7 @@
 (function () {
   const root = typeof window !== 'undefined' ? window : globalThis;
   const {clampTier, tierById} = root.NumberLab?.levels || require('./levels.js');
-  const types = [['count','more'], ['count','more'], ['count','more','missing'], ['missing','more'], ['missing','more'], ['missing','more']];
+  const types = [['count'], ['count'], ['count','more','missing'], ['missing','more'], ['missing','more'], ['missing','more']];
   function makeChallenge(tier, rng = Math.random, opts = {}) {
     tier = clampTier(tier);
     const int = (min, max) => min + Math.floor(rng() * (max - min + 1));
