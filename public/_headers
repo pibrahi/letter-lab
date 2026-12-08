@@ -44,3 +44,7 @@
 /*.xml
   ! Content-Type
   Content-Type: application/xml; charset=utf-8
+
+/*.mp3
+  ! Content-Type
+  Content-Type: audio/mpeg
