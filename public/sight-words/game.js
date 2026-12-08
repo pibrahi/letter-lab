@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 let mode = 'spell', index = 0, round = 0, score = 0, state, answer = '', locked = false, timer;
 // Standard QWERTY rows; ⌫ and ✓ sit at the ends of the bottom row.
 const QWERTY_ROWS = ['qwertyuiop', 'asdfghjkl', '⌫zxcvbnm✓'].map(row => [...row]);
-// Pre-recorded clips (Kokoro-82M, voice af_heart), one MP3 per sight word.
+// Pre-recorded clips (ElevenLabs, voice Matilda, model eleven_v4), one MP3 per sight word.
 // One player element is used for every clip: once the ▶ Start tap has played it, iOS Safari lets the same element play again later.
 const player = new Audio();
 player.preload = 'auto';
