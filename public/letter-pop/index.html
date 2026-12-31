@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Pop — Letter Lab</title>
+<meta name="description" content="Find matching letters in a playful balloon game for young children.">
+<link rel="canonical" href="https://letterlab.cc/letter-pop/">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="../_shared/lab.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main class="game">
+<header>
+<a class="home" href="../" aria-label="Back to Learning Centre">🏠</a>
+<div class="stars" id="stars" aria-label="0 of 8 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+</header>
+<section id="play" aria-label="Find the matching letter">
+<div class="target" id="target" role="img"></div>
+<div class="sky" id="sky" role="group" aria-label="Letter balloons"></div>
+</section>
+<section id="end" hidden aria-label="Round complete">
+<div class="parade" aria-hidden="true">🎈 ⭐ 🎉<br>🌟 🎈 🌟</div>
+<div class="end-stars" aria-hidden="true">★ ★ ★ ★<br>★ ★ ★ ★</div>
+<div class="actions"><button type="button" id="again" class="end-button" aria-label="Play again">🔁</button><a class="end-button" href="../" aria-label="Back to Learning Centre">🏠</a></div>
+</section>
+<p id="status" class="sr" aria-live="polite"></p>
+</main>
+<script src="../_shared/lab.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
