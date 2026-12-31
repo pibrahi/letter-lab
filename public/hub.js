@@ -40,6 +40,21 @@
       "@type": "WebApplication",
       "name": "NumberLab",
       "url": "https://letterlab.cc/numbers/"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Letter Pop",
+      "url": "https://letterlab.cc/letter-pop/"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "First Sound",
+      "url": "https://letterlab.cc/first-sound/"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Letter Sort",
+      "url": "https://letterlab.cc/letter-sort/"
     }
   ]
 };

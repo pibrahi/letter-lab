@@ -56,6 +56,23 @@ Practice copying 50 familiar words with letter tiles, or try a spoken spelling q
 
 ---
 
+### 🎈 Letter Pop `3+`
+Letters float up in balloons. A big target letter sits at the top; tap the balloons with that letter to pop them. Eight letters make a round, then a celebration screen offers replay or back to the hub.
+
+---
+
+### 🍎 First Sound `4+`
+A big picture appears with three big letter buttons. Tap the letter the picture starts with. After two misses the right letter pulses gently as a hint. Eight pictures per round.
+
+---
+
+### 🧺 Letter Sort `4+`
+A big letter card appears above two baskets, one marked with big letters (A B C) and one with little letters (a b c). Tap the basket that matches. Eight cards per round, half big and half little.
+
+All three games are silent, use only pictures and icons for instructions, have no timers or lose states, and respect reduced-motion settings.
+
+---
+
 ## Design principles
 
 - **Self-hosted audio only** — Sight Words Quiz plays pre-recorded clips served from this site; no speech synthesis and no third-party audio
@@ -113,6 +130,9 @@ letter-lab/
 │   │   ├── favicon.svg
 │   │   ├── engine/          # levels.js, adapt.js, store.js, counting.js, addition.js
 │   │   └── games/           # One folder per game (see docs/numberlab-games.md)
+│   ├── letter-pop/          # Letter Pop
+│   ├── first-sound/         # First Sound
+│   ├── letter-sort/         # Letter Sort
 │   ├── privacy/
 │   │   └── index.html       # Privacy policy
 │   ├── index.html           # Hub / Learning Centre
