@@ -103,6 +103,7 @@ if (typeof document !== 'undefined') {
       ? `${item.word.split('').map((letter, i) => i === item.blank ? 'blank' : letter).join(' ')}. Choose the missing letter.`
       : `${item.a} plus ${item.b} equals blank. Choose the answer.`;
     sky.replaceChildren();
+    let correctBalloon;
     item.choices.forEach((choice, i) => {
       const lane = document.createElement('div');
       lane.className = `balloon-lane balloon-lane-${i}`;
@@ -110,6 +111,7 @@ if (typeof document !== 'undefined') {
       sway.className = 'sway';
       const button = document.createElement('button');
       button.type = 'button';
+      if (choice === item.answer) correctBalloon = button;
       button.className = `balloon balloon-c${i}`;
       button.setAttribute('aria-label', mode === 'word' ? `Letter ${choice}` : `Number ${choice}`);
       const face = document.createElement('span');
@@ -126,14 +128,23 @@ if (typeof document !== 'undefined') {
       lane.append(sway);
       sky.append(lane);
       button.addEventListener('click', event => {
-        if (busy) return;
+        if (busy || button.disabled) return;
         keyboard = event.detail === 0;
         if (choice !== item.answer) {
+          if (document.activeElement === button) {
+            sky.querySelectorAll('.balloon:not(:disabled)').forEach(other => {
+              if (other !== button && document.activeElement === button) other.focus();
+            });
+          }
+          button.disabled = true;
+          button.setAttribute('aria-hidden', 'true');
           misses++;
-          button.classList.remove('wrong');
-          void button.offsetWidth;
-          button.classList.add('wrong');
-          if (misses >= 2) sky.querySelectorAll('.balloon')[item.choices.indexOf(item.answer)].classList.add('hint');
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) button.hidden = true;
+          else {
+            button.classList.add('wrong-pop');
+            setTimeout(() => { button.hidden = true; }, 300);
+          }
+          if (misses >= 2) correctBalloon.classList.add('hint');
           status.textContent = 'Try another balloon.';
           return;
         }

@@ -29,7 +29,8 @@ body.grownup .stars .lit, body.grownup .end-stars { color: var(--hint-gold-brigh
 .balloon-c3 { background: #cbbcf2; }
 .balloon-face { pointer-events: none; }
 .particle { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; border-radius: 3px; background: #ff7b72; opacity: 0; pointer-events: none; }
-.wrong { animation: wobble 0.4s ease; }
+.balloon:disabled { pointer-events: none; }
+.wrong-pop { animation: wrong-pop 0.3s ease-in forwards; }
 .hint { outline: 4px solid var(--hint-gold); outline-offset: 4px; }
 .star-pop { animation: star-pop 0.4s ease; }
 #end { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 12px; }
@@ -44,7 +45,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--viridian-text);
 @keyframes drift-down { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(34px) rotate(2deg); } }
 @keyframes drift-up { from { transform: translateY(0) rotate(2deg); } to { transform: translateY(-34px) rotate(-2deg); } }
 @keyframes drift-middle { from { transform: translateY(16px) rotate(-2deg); } to { transform: translateY(-16px) rotate(2deg); } }
-@keyframes wobble { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+@keyframes wrong-pop { to { opacity: 0; transform: scale(0.6); } }
 @keyframes hint { 50% { outline-offset: 8px; } }
 @keyframes snap { 50% { transform: scale(1.2); } }
 @keyframes star-pop { 50% { transform: scale(1.45); } }
