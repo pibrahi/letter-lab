@@ -1,7 +1,7 @@
 /* global checkSpelling, quizRound */
 try { applyGrownup(JSON.parse(localStorage.getItem('lab_dark') || 'false')); } catch { /* Keep the default theme. */ }
 const $ = id => document.getElementById(id);
-let index = 0, round = 0, score = 0, answer = '', locked = false;
+let index = 0, round = quizRound(), score = 0, answer = '', locked = false;
 // Standard QWERTY rows; ⌫ and ✓ sit at the ends of the bottom row.
 const QWERTY_ROWS = ['qwertyuiop', 'asdfghjkl', '⌫zxcvbnm✓'].map(row => [...row]);
 // Pre-recorded clips (ElevenLabs, voice Matilda, model eleven_v4), one MP3 per sight word.
@@ -30,7 +30,7 @@ function playClip(word) {
 }
 // iOS Safari only lets audio start from a user gesture. The ▶ Start tap calls render(), which plays the first clip on this
 // same player inside the tap; one reused element stays unlocked for later automatic plays.
-function currentWord() { return quizRound(round)[index]; }
+function currentWord() { return round[index]; }
 function showFallback() { $('notice').hidden = !audioBroken; $('word').textContent = audioBroken ? currentWord() : ''; }
 function cased(value) { const word = currentWord(); return [...value].map((letter, i) => word[i] && word[i].toLowerCase() === letter.toLowerCase() ? word[i] : letter).join(''); }
 function slots(value, complete = false) {
@@ -81,7 +81,7 @@ function inputKey(key) {
 }
 $('startButton').addEventListener('click', render);
 $('hear').addEventListener('click', () => playClip(currentWord()));
-$('again').addEventListener('click', () => { index = 0; score = 0; round++; render(); });
+$('again').addEventListener('click', () => { index = 0; score = 0; round = quizRound(round); render(); });
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === 'Enter' && document.activeElement.matches('a, #startButton, #again')) return;

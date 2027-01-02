@@ -52,7 +52,7 @@ Grownup settings offer 3, 4 or 6 pairs. Earn up to three stars per board; lifeti
 ---
 
 ### 👀 Sight Words `3+`
-Try a spoken spelling quiz with 50 familiar words in rounds of ten. The quiz plays pre-recorded word clips from this site (`public/_shared/audio/en/`, one MP3 per word, generated with ElevenLabs, voice Matilda, model eleven_v4; see `public/_shared/audio/LICENSE.txt`). The quiz keyboard is a standard QWERTY layout.
+Try a spoken spelling quiz with 50 familiar words in randomized rounds of ten. The quiz plays pre-recorded word clips from this site (`public/_shared/audio/en/`, one MP3 per word, generated with ElevenLabs, voice Matilda, model eleven_v4; see `public/_shared/audio/LICENSE.txt`). The quiz keyboard is a standard QWERTY layout.
 
 ---
 

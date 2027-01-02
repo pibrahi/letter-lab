@@ -3,9 +3,29 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {SIGHT_WORDS, checkSpelling, quizRound} = require('../public/sight-words/words.js');
 const expected = 'the of a to in is you that it he for was on are as with his they at be this from I have or by one had not but what all were when we there can she your said an will do if up out about how their so'.split(' ');
-test('word list and rounds preserve order', () => {
+test('word list is unchanged and rounds shuffle the full pool without repeats', () => {
   assert.deepEqual(SIGHT_WORDS, expected); assert.ok(Object.isFrozen(SIGHT_WORDS));
-  for (let i = 0; i <= 5; i++) assert.deepEqual(quizRound(i), expected.slice(i % 5 * 10, i % 5 * 10 + 10));
+  const first = quizRound([], () => 0);
+  const second = quizRound(first, () => 0.5);
+  for (const round of [first, second]) {
+    assert.equal(round.length, 10);
+    assert.equal(new Set(round).size, 10);
+    assert.ok(round.every(word => SIGHT_WORDS.includes(word)));
+  }
+  assert.notDeepEqual(first, second);
+  assert.ok(first.some(word => expected.indexOf(word) >= 10));
+  assert.deepEqual(SIGHT_WORDS, expected);
+});
+test('identical shuffles produce a different round without retrying', () => {
+  let calls = 0;
+  const rng = () => { calls++; return 0; };
+  const first = quizRound([], rng);
+  const second = quizRound(first, rng);
+  assert.equal(calls, 98);
+  assert.notDeepEqual(second, first);
+  assert.deepEqual(second, [first[1], first[0], ...first.slice(2)]);
+  assert.equal(new Set(second).size, 10);
+  assert.deepEqual(SIGHT_WORDS, expected);
 });
 test('spelling is case insensitive without trimming', () => {
   assert.ok(checkSpelling('i', 'I')); assert.ok(checkSpelling('ThE', 'the')); assert.equal(checkSpelling(' the', 'the'), false); assert.equal(checkSpelling('th', 'the'), false);
