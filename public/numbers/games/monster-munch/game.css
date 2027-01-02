@@ -1,0 +1,28 @@
+.monster-top { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.monster { position: relative; font-size: clamp(48px, 12vw, 90px); line-height: 1; }
+.belly { display: block; max-width: 100px; font-size: 10px; line-height: 1; overflow-wrap: anywhere; }
+.bubble { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 6px; border: 2px solid var(--border2); border-radius: 14px; background: var(--surface); font: 700 clamp(16px, 4vw, 24px) var(--font-mono); }
+.goal-number { font-size: 1.3em; }
+.snack-plate { display: grid; grid-template-columns: repeat(5, 44px); justify-content: center; gap: 5px; padding: 6px; border: 2px solid var(--border2); border-radius: 24px; background: #f8e3bd; box-shadow: inset 0 0 0 4px #e7c997; }
+.snack-plate .tactile-button { width: 44px; height: 44px; padding: 0; font-size: 1.3rem; }
+.snack-plate [data-action="open-ten"] { background: #734317; color: #fff; border-color: #442508; border-radius: 8px; font: 700 1rem var(--font-mono); box-shadow: inset 0 -5px 0 #4e2b0b; }
+.snack-plate [data-action="feed-one"], .snack-plate [data-action="feed-snack"] { background: #fff4d9; color: #26180d; border-color: #744720; border-radius: 50%; }
+body.grownup .snack-plate { background: #493321; box-shadow: inset 0 0 0 4px #715239; }
+.snack-plate .eaten { border-style: dashed; background: transparent; }
+.quantity, .worked { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; }
+.pack-mini, .worked-pack { display: inline-grid; place-items: center; min-width: 23px; height: 20px; border: 1px solid currentcolor; border-radius: 4px; font: 700 11px var(--font-mono); }
+.dot-mini { font-size: 12px; line-height: 1; }
+.worked-one { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentcolor; border-radius: 50%; font-size: 10px; }
+.crossed { color: var(--calm); text-decoration: line-through; }
+.hint-difference { outline: 2px dashed var(--calm-border); padding: 3px; }
+.tile-row .tactile-button { flex: 1; min-width: 0; min-height: 90px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.tile-number { font-size: 1.5rem; }
+.visual-group { max-width: 260px; }
+.check { color: var(--calm); font-size: 1.5rem; font-weight: 700; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .monster { font-size: 42px; }
+  .snack-plate { grid-template-columns: repeat(7, 44px); }
+  .bubble { font-size: 16px; }
+  .tile-row .tactile-button { min-height: 56px; flex-direction: row; }
+  .tile-number { font-size: 1rem; }
+}
