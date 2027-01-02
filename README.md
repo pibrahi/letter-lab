@@ -56,8 +56,8 @@ Practice copying 50 familiar words with letter tiles, or try a spoken spelling q
 
 ---
 
-### 🎈 Letter Pop `3+`
-Letters float up in balloons. A big target letter sits at the top; tap the balloons with that letter to pop them. Eight letters make a round, then a celebration screen offers replay or back to the hub.
+### 🎈 Letter Pop `4+`
+Pop balloons to fill the missing letter in a pictured word or answer a simple addition sum. Eight items make a round, then a celebration screen offers replay or back to the hub.
 
 ---
 

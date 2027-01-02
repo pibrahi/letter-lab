@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Letter Pop — Letter Lab</title>
-<meta name="description" content="Find matching letters in a playful balloon game for young children.">
+<meta name="description" content="Fill in familiar words or solve simple sums in a playful balloon game.">
 <link rel="canonical" href="https://letterlab.cc/letter-pop/">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="../_shared/lab.css">
@@ -16,9 +16,15 @@
 <a class="home" href="../" aria-label="Back to Learning Centre">🏠</a>
 <div class="stars" id="stars" aria-label="0 of 8 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
 </header>
-<section id="play" aria-label="Find the matching letter">
-<div class="target" id="target" role="img"></div>
-<div class="sky" id="sky" role="group" aria-label="Letter balloons"></div>
+<section id="play" aria-label="Letter Pop game">
+<div class="challenge">
+<div class="modes" role="group" aria-label="Choose a game mode">
+<button type="button" class="mode" data-mode="word" aria-label="Fill the Blank" aria-pressed="true"><span aria-hidden="true" class="mode-word">🐱 <b>C<span class="mode-blank"></span>T</b></span></button>
+<button type="button" class="mode" data-mode="addition" aria-label="Addition" aria-pressed="false"><span aria-hidden="true" class="mode-sum">1 + 2</span></button>
+</div>
+<div class="target"><div id="picture" class="picture"></div><div id="prompt" class="prompt" aria-hidden="true"></div></div>
+</div>
+<div class="sky" id="sky" role="group" aria-label="Answer balloons"></div>
 </section>
 <section id="end" hidden aria-label="Round complete">
 <div class="parade" aria-hidden="true">🎈 ⭐ 🎉<br>🌟 🎈 🌟</div>
