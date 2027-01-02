@@ -45,20 +45,9 @@ test('Sight Words screens fit supported viewports in both themes', {timeout:9000
             }
           }
         }
-        for (const target of [22,46]) {
-          while (Number(document.getElementById('progress').textContent.split(' / ')[0]) < target + 1) {
-            const word = document.getElementById('word').textContent;
-            for (const letter of word) [...document.querySelectorAll('.tile')].find(el => el.textContent.toLowerCase() === letter.toLowerCase() && el.getAttribute('aria-disabled') !== 'true').click();
-            // Drive the pending transition without waiting for its delay.
-            window.__advance();
-          }
-          inspect('practice');
-          const word = document.getElementById('word').textContent;
-          [...document.querySelectorAll('.tile')].find(el => !word.toLowerCase().includes(el.textContent.toLowerCase())).click(); inspect('wrong tile');
-          [...document.querySelectorAll('.tile')].find(el => el.textContent.toLowerCase() === word[0].toLowerCase()).click(); inspect('mid word');
-          if (word.length === 1) window.__advance();
-        }
-        document.getElementById('quizMode').click(); inspect('start');
+        if (document.getElementById('start').hidden || !document.getElementById('play').hidden) errors.push('Start screen not shown initially');
+        if (document.querySelector('.modes, .tile')) errors.push('obsolete mode UI present');
+        inspect('start');
         // QWERTY keyboard: three standard rows with ⌫ and ✓ at the ends of the bottom row.
         document.getElementById('startButton').click();
         const rows = [...document.querySelectorAll('#choices .key-row')].map(row => [...row.children].map(key => key.getAttribute('aria-label') === 'Backspace' ? '⌫' : key.getAttribute('aria-label') === 'Check spelling' ? '✓' : key.textContent).join(''));
@@ -83,8 +72,8 @@ test('Sight Words screens fit supported viewports in both themes', {timeout:9000
         if (typed !== 'th') errors.push(`typed "${typed}"`);
         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true}));
         if ([...document.querySelectorAll('#slots .slot')].map(slot => slot.textContent).join('') !== 't') errors.push('physical Backspace failed');
-        // Start this round over so later steps begin with an empty answer.
-        document.getElementById('quizMode').click(); document.getElementById('startButton').click();
+        // Clear the answer before testing an incorrect response.
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true}));
         document.querySelector('.key').click(); inspect('quiz typing'); document.querySelector('[aria-label="Check spelling"]').click(); inspect('quiz wrong');
         for (let i = 0; i < 10; i++) { window.__advance(); if (i < 9) { document.querySelector('.key').click(); document.querySelector('[aria-label="Check spelling"]').click(); } }
         inspect('end'); return errors;

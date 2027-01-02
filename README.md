@@ -52,13 +52,30 @@ Grownup settings offer 3, 4 or 6 pairs. Earn up to three stars per board; lifeti
 ---
 
 ### 👀 Sight Words `3+`
-Practice copying 50 familiar words with letter tiles, or try a spoken spelling quiz in rounds of ten. The quiz plays pre-recorded word clips from this site (`public/sight-words/audio/`, one MP3 per word, generated with ElevenLabs, voice Matilda, model eleven_v4; see `audio/LICENSE.txt` there). The quiz keyboard is a standard QWERTY layout.
+Try a spoken spelling quiz with 50 familiar words in randomized rounds of ten. The quiz plays pre-recorded word clips from this site (`public/_shared/audio/en/`, one MP3 per word, generated with ElevenLabs, voice Matilda, model eleven_v4; see `public/_shared/audio/LICENSE.txt`). The quiz keyboard is a standard QWERTY layout.
+
+---
+
+### 🎈 Letter Pop `4+`
+Pop balloons to fill the missing letter in a pictured word or answer a simple addition sum. Eight items make a round, then a celebration screen offers replay or back to the hub.
+
+---
+
+### 🍎 First Sound `4+`
+A big picture appears with three big letter buttons and, when a recording is available, a speaker button to hear the word. Tap the letter the picture starts with. After two misses the right letter pulses gently as a hint. Eight pictures per round.
+
+---
+
+### 🧺 Letter Sort `4+`
+A big letter card appears above two baskets, one marked with big letters (A B C) and one with little letters (a b c). Tap the basket that matches. Eight cards per round, half big and half little.
+
+First Sound shows a speaker button when a recording is available; the other two are silent. All three use only pictures and icons for instructions, have no timers or lose states, and respect reduced-motion settings.
 
 ---
 
 ## Design principles
 
-- **Self-hosted audio only** — Sight Words Quiz plays pre-recorded clips served from this site; no speech synthesis and no third-party audio
+- **Self-hosted audio only** — Sight Words and First Sound play pre-recorded clips served from this site; no speech synthesis and no third-party audio
 - **No accounts** — nothing to sign up for, nothing to log in to
 - **No data collection** — progress is stored in browser localStorage only, never transmitted
 - **No ads** — ever
@@ -113,6 +130,9 @@ letter-lab/
 │   │   ├── favicon.svg
 │   │   ├── engine/          # levels.js, adapt.js, store.js, counting.js, addition.js
 │   │   └── games/           # One folder per game (see docs/numberlab-games.md)
+│   ├── letter-pop/          # Letter Pop
+│   ├── first-sound/         # First Sound
+│   ├── letter-sort/         # Letter Sort
 │   ├── privacy/
 │   │   └── index.html       # Privacy policy
 │   ├── index.html           # Hub / Learning Centre
@@ -266,3 +286,7 @@ Letter Lab collects no personal data. See [letterlab.cc/privacy](https://letterl
 *Made with 🩵 for L & G*
 
 Grownup checks and settings use native modal dialogs, with keyboard dismissal and a visible close or cancel control. Reduced-motion preferences disable decorative animation and confetti.
+
+### Shared word audio
+
+`public/_shared/audio.js` exposes `WordAudio.getWord(word, lang)`, `hasRecording(word, lang)`, `playWord(word, lang)`, and `stopWord()`. The catalog includes English (`en`) and a French (`fr`) starter segment; French lookup accepts accents or filename slugs. Recordings live in `public/_shared/audio/en/` and `public/_shared/audio/fr/`, with provenance in `public/_shared/audio/LICENSE.txt`. Pending recordings are listed explicitly in `audio.js`; playback skips them and First Sound hides their speaker buttons. To finish a pending clip, add its licensed mono MP3 at the matching slug path, remove its slug from the pending list, document its provenance, and run the tests. To add a word, include its display word, slug and emoji in the catalog and either add its recording or list its slug as pending. Load the helper before a game script that uses it.

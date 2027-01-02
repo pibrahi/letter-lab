@@ -17,7 +17,7 @@ module.exports = [
   },
   {
     files: ['public/**/*.js'],
-    ignores: ['public/_shared/lab.js', 'public/_shared/words.js'],
+    ignores: ['public/_shared/lab.js', 'public/_shared/words.js', 'public/_shared/audio.js'],
     languageOptions: {
       globals: {
         showToast: 'readonly',
@@ -28,15 +28,16 @@ module.exports = [
         syncGrownupBtn: 'readonly',
         renderStars: 'readonly',
         LAB_WORDS: 'readonly',
+        WordAudio: 'readonly',
       },
     },
   },
   {
-    files: ['public/_shared/lab.js', 'public/_shared/words.js'],
+    files: ['public/_shared/lab.js', 'public/_shared/words.js', 'public/_shared/audio.js'],
     rules: { 'no-unused-vars': ['error', { vars: 'local' }] },
   },
   {
-    files: ['public/memory-match/game.js', 'public/sight-words/words.js', 'public/_shared/words.js', 'public/_shared/lab.js'],
+    files: ['public/memory-match/game.js', 'public/sight-words/words.js', 'public/_shared/words.js', 'public/_shared/lab.js', 'public/_shared/audio.js'],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
   {

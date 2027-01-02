@@ -1,6 +1,6 @@
 # Security headers for every path.
 #
-# Sight Words Quiz plays pre-recorded word clips from this site (audio/…mp3); there is no third-party audio.
+# Games play pre-recorded word clips from this site (/_shared/audio/…mp3); there is no third-party audio.
 # The site does not use camera, location, payment, or motion sensors, so every
 # powerful feature below is denied. Cloudflare Web Analytics stays on,
 # so its beacon is the only host allowed outside 'self'.

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter Sort — Letter Lab</title>
+<meta name="description" content="A playful visual game for sorting big and little letters.">
+<link rel="canonical" href="https://letterlab.cc/letter-sort/">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="../_shared/lab.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main class="game">
+<header>
+<a class="home" href="../" aria-label="Back to Learning Centre">🏠</a>
+<div class="stars" aria-label="Round progress"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+</header>
+<section id="play" aria-label="Sort the letter">
+<div class="picture"><div id="card" class="card" role="img"></div></div>
+<div class="baskets" aria-label="Choose a basket">
+<button type="button" class="basket big" data-case="upper" aria-label="Big letters"><span class="samples" aria-hidden="true">A B C</span><span class="basket-icon" aria-hidden="true">🧺</span></button>
+<button type="button" class="basket little" data-case="lower" aria-label="Little letters"><span class="samples" aria-hidden="true">a b c</span><span class="basket-icon" aria-hidden="true">🧺</span></button>
+</div>
+</section>
+<section id="end" hidden aria-label="Round complete">
+<div class="parade" aria-hidden="true">🌟 🧺 🌈<br>⭐ 🎉 ⭐</div>
+<div class="end-actions"><button type="button" id="again" class="end-button" aria-label="Play again">🔁</button><a class="end-button" href="../" aria-label="Back to Learning Centre">🏠</a></div>
+</section>
+<p id="status" class="sr" aria-live="polite"></p>
+</main>
+<script src="../_shared/lab.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

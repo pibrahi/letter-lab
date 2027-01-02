@@ -1,0 +1,42 @@
+.game { width: 100%; max-width: 720px; min-height: 100dvh; margin: auto; padding: 12px 16px 24px; display: flex; flex-direction: column; position: relative; z-index: 1; }
+.game header { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0; margin: 0; min-height: 64px; border: 0; }
+.home { display: grid; place-items: center; min-width: 64px; min-height: 64px; font-size: 2.2rem; text-decoration: none; }
+.stars { display: flex; gap: 2px; margin-left: auto; font-size: clamp(19px, 5vw, 27px); }
+.stars span { color: var(--text3); }
+.stars span.lit { color: var(--hint-gold); }
+body.grownup .stars span.lit { color: var(--hint-gold-bright); }
+#play, #end { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
+[hidden] { display: none !important; }
+.credit { align-self: center; font: 700 .7rem var(--font-mono); color: var(--text2); }
+.picture-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; }
+.picture-area .picture { flex: 0 1 auto; min-height: 0; }
+.hear { flex: 0 0 76px; width: 76px; height: 76px; padding: 0; border: 3px solid var(--viridian); border-radius: 50%; background: var(--surface); color: var(--text); font-size: 2.3rem; cursor: pointer; box-shadow: 0 4px 0 var(--border2); }
+.hear:active { transform: translateY(3px); }
+.picture { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 220px; font-size: clamp(110px, 34vw, 220px); line-height: 1.25; }
+.actions { display: flex; width: 100%; gap: 16px; }
+.choice, .end-button { flex: 1; min-width: 0; min-height: 120px; padding: 10px 4px; border: 3px solid var(--border2); border-radius: 18px; background: var(--surface); color: var(--text); font: 700 clamp(48px, 16vw, 88px) var(--font-mono); cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; text-decoration: none; }
+.choice.correct { background: var(--correct); color: var(--correct-txt); border-color: var(--correct-b); animation: pop 0.5s ease; }
+.choice.wrong { opacity: 0.7; animation: wobble 0.4s ease; }
+.choice.hint { animation: hint 0.8s ease-in-out 2; }
+.stars .pop { animation: pop 0.4s ease; }
+.parade { font-size: clamp(48px, 12vw, 90px); text-align: center; overflow-wrap: anywhere; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--viridian-text); outline-offset: 3px; }
+@keyframes pop { 50% { transform: scale(1.12); } }
+@keyframes wobble { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes hint { 50% { box-shadow: 0 0 0 6px var(--hint-gold); transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .game { padding: 4px 12px 8px; }
+  .game header { min-height: 64px; }
+  #play { flex-direction: row; align-items: stretch; gap: 12px; }
+  .picture-area { flex: 1 1 0; min-width: 0; min-height: 0; gap: 4px; }
+  .picture { flex: 1 1 0; min-width: 0; min-height: 0; font-size: clamp(90px, 43dvh, 180px); }
+  #play .actions { flex: 0 0 32%; flex-direction: column; justify-content: center; gap: 6px; }
+  .choice { flex: 1 1 0; min-height: 64px; max-height: 104px; font-size: clamp(32px, 9dvh, 52px); }
+  .end-actions { max-width: 450px; align-self: center; }
+  .end-button { min-height: 80px; }
+  .parade { font-size: clamp(36px, 13dvh, 64px); }
+}

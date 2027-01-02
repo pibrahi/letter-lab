@@ -1,4 +1,4 @@
-# Sight Words Quiz audio
+# Shared word audio
 
 One short MP3 per sight word (mono, 44.1 kHz, 96 kbps), named after the word.
 `capital-i.mp3` is the word "I", so no two files differ only by letter case.
@@ -23,4 +23,7 @@ These clips were generated with ElevenLabs. The ElevenLabs plan used to generate
 them is unknown; ElevenLabs' terms for generated audio depend on the plan (for
 example, free-plan audio is for non-commercial use and requires attribution to
 elevenlabs.io). Check the account's plan before relying on commercial rights.
-The generated clips here are synthetic readings of single English words.
+The existing Sight Words clips are synthetic readings of single English words.
+The English cat and ant clips were generated with ElevenLabs, voice Matilda,
+model eleven_v4, on the free plan. Other pending English and French clips have
+not yet been added; document their provenance and licence when they are added.
