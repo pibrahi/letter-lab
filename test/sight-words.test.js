@@ -1,36 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {SIGHT_WORDS, buildTiles, createSpellState, tapTile, checkSpelling, quizRound} = require('../public/sight-words/words.js');
+const {SIGHT_WORDS, checkSpelling, quizRound} = require('../public/sight-words/words.js');
 const expected = 'the of a to in is you that it he for was on are as with his they at be this from I have or by one had not but what all were when we there can she your said an will do if up out about how their so'.split(' ');
-function rng() { let seed = 42; return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 test('word list and rounds preserve order', () => {
   assert.deepEqual(SIGHT_WORDS, expected); assert.ok(Object.isFrozen(SIGHT_WORDS));
   for (let i = 0; i <= 5; i++) assert.deepEqual(quizRound(i), expected.slice(i % 5 * 10, i % 5 * 10 + 10));
-});
-test('tiles contain every letter and distinct distractors', () => {
-  for (const word of ['I', 'a', 'all', 'there', 'about']) {
-    const tiles = buildTiles(word, rng()); assert.deepEqual(tiles, buildTiles(word, rng()));
-    assert.equal(new Set(tiles.map(t => t.id)).size, tiles.length);
-    const remaining = tiles.map(t => t.letter);
-    for (const letter of word) remaining.splice(remaining.indexOf(letter), 1);
-    assert.equal(remaining.length, word.length <= 3 ? 1 : 2);
-    assert.equal(new Set(remaining).size, remaining.length);
-    assert.ok(remaining.every(c => !word.toLowerCase().includes(c)));
-  }
-});
-test('taps handle wrong, used, repeated and one-letter tiles', () => {
-  for (const word of ['all', 'there', 'a', 'I']) {
-    const state = createSpellState(word, rng());
-    const wrong = state.tiles.find(t => !word.toLowerCase().includes(t.letter.toLowerCase()));
-    const hint = tapTile(state, wrong.id); assert.equal(hint.result, 'wrong'); assert.equal(state.tiles.find(t => t.id === hint.correctTileId).letter.toLowerCase(), word[0].toLowerCase());
-    for (const letter of word) {
-      const tile = state.tiles.find(t => !state.used.has(t.id) && t.letter.toLowerCase() === letter.toLowerCase());
-      assert.equal(tapTile(state, tile.id).result, 'correct');
-      assert.equal(tapTile(state, tile.id).result, 'ignored');
-    }
-    assert.equal(tapTile(state, wrong.id).complete, true);
-  }
 });
 test('spelling is case insensitive without trimming', () => {
   assert.ok(checkSpelling('i', 'I')); assert.ok(checkSpelling('ThE', 'the')); assert.equal(checkSpelling(' the', 'the'), false); assert.equal(checkSpelling('th', 'the'), false);
@@ -43,17 +18,17 @@ test('site links and interaction constraints', () => {
 
 const clipName = word => `${word === 'I' ? 'capital-i' : word}.mp3`;
 test('every sight word has a small self-hosted MP3 clip and speech synthesis is gone', () => {
-  const dir = 'public/sight-words/audio';
+  const dir = 'public/_shared/audio/en';
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).sort();
-  assert.deepEqual(files, SIGHT_WORDS.map(clipName).sort());
+  for (const word of SIGHT_WORDS) assert.ok(files.includes(clipName(word)), `${word} clip missing`);
   for (const file of files) {
     const data = fs.readFileSync(`${dir}/${file}`);
     assert.ok(data.length < 20 * 1024, `${file} is ${data.length} bytes`);
     // ID3 tag or MPEG audio frame sync.
     assert.ok(data.subarray(0, 3).toString('latin1') === 'ID3' || (data[0] === 0xff && (data[1] & 0xe0) === 0xe0), `${file} is not MP3`);
   }
-  assert.match(fs.readFileSync(`${dir}/LICENSE.txt`, 'utf8'), /ElevenLabs[\s\S]*Matilda[\s\S]*eleven_v4[\s\S]*plan used to generate\s*\n?\s*them is unknown/);
-  assert.doesNotMatch(fs.readFileSync(`${dir}/LICENSE.txt`, 'utf8'), /Kokoro/);
+  assert.match(fs.readFileSync('public/_shared/audio/LICENSE.txt', 'utf8'), /ElevenLabs[\s\S]*Matilda[\s\S]*eleven_v4[\s\S]*plan used to generate\s*\n?\s*them is unknown/);
+  assert.doesNotMatch(fs.readFileSync('public/_shared/audio/LICENSE.txt', 'utf8'), /Kokoro/);
   for (const file of ['game.js', 'words.js', 'index.html']) assert.doesNotMatch(fs.readFileSync(`public/sight-words/${file}`, 'utf8'), /speechSynthesis|SpeechSynthesisUtterance/);
   const game = fs.readFileSync('public/sight-words/game.js', 'utf8');
   assert.match(game, /const player = new Audio\(\)/);
@@ -64,13 +39,13 @@ test('the security headers allow self-hosted media only', () => {
   assert.match(csp, /media-src 'self'(;|$)/);
   assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|\*/);
 });
-test('all 50 clips are mono MP3 and under the 20 KB size limit', () => {
-  const dir = 'public/sight-words/audio';
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.mp3'));
-  assert.equal(files.length, 50);
+test('all library clips are mono MP3 and under the 20 KB size limit', () => {
   assert.equal(SIGHT_WORDS.length, 50);
-  for (const word of SIGHT_WORDS) {
-    const file = `${dir}/${clipName(word)}`;
+  const files = ['en', 'fr'].flatMap(lang => {
+    const dir = `public/_shared/audio/${lang}`;
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => `${dir}/${f}`) : [];
+  });
+  for (const file of files) {
     const data = fs.readFileSync(file);
     assert.ok(data.length <= 20 * 1024, `${file} is ${data.length} bytes`);
     // Skip an ID3v2 tag if present, then parse the MPEG audio frame header.
@@ -133,7 +108,7 @@ test('mp3 clips are served as audio/mpeg and keep every security header', () => 
   const ops = rules[mp3].ops;
   assert.deepEqual(ops.map(o => [o.detach, o.name, o.value]), [[true, 'content-type', undefined], [false, 'content-type', 'audio/mpeg']]);
   const base = mergedHeaders(text, '/sight-words/');
-  for (const clip of ['/sight-words/audio/the.mp3', '/sight-words/audio/a.mp3', '/sight-words/audio/capital-i.mp3', '/sight-words/audio/an.mp3']) {
+  for (const clip of ['/_shared/audio/en/the.mp3', '/_shared/audio/en/a.mp3', '/_shared/audio/en/capital-i.mp3', '/_shared/audio/en/an.mp3']) {
     const h = mergedHeaders(text, clip);
     assert.equal(h.get('content-type'), 'audio/mpeg', clip);
     for (const [name, value] of base) if (name !== 'content-type') assert.equal(h.get(name), value, `${clip}: ${name}`);

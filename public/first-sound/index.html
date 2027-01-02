@@ -17,16 +17,18 @@
 <div class="stars" id="stars" role="img" aria-label="0 of 8 stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
 </header>
 <section id="play" aria-label="Choose the first letter">
-<div id="picture" class="picture" role="img"></div>
+<div class="picture-area"><div id="picture" class="picture" role="img"></div><button id="hear" class="hear" type="button" aria-label="Hear the word">🔊</button></div>
 <div id="actions" class="actions" role="group" aria-label="Letter choices"></div>
 </section>
 <section id="end" hidden aria-label="Round complete">
 <div class="parade" aria-hidden="true">🎉 ⭐ 🍎 🐶 🌈 ⭐ 🎉</div>
 <div class="actions end-actions"><button type="button" id="again" class="end-button" aria-label="Play again">🔁</button><a class="end-button" href="../" aria-label="Back to Learning Centre">🏠</a></div>
+<a class="credit" href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">Voice by ElevenLabs</a>
 </section>
 <p id="status" class="sr" aria-live="polite"></p>
 </main>
 <script src="../_shared/lab.js"></script>
+<script src="../_shared/audio.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

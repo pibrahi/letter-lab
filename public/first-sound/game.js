@@ -74,9 +74,12 @@ if (typeof document !== 'undefined') {
 
   function showPicture() {
     const item = round[index];
+    WordAudio.stopWord();
     misses = 0; locked = false;
     el('picture').textContent = item.emoji;
     el('picture').setAttribute('aria-label', item.word);
+    el('hear').setAttribute('aria-label', `Hear ${item.word}`);
+    el('hear').hidden = !WordAudio.hasRecording(item.word, 'en');
     el('actions').replaceChildren();
     item.choices.forEach(letter => {
       const button = document.createElement('button');
@@ -107,6 +110,7 @@ if (typeof document !== 'undefined') {
       return;
     }
     locked = true;
+    WordAudio.stopWord();
     button.classList.remove('hint');
     button.classList.add('correct');
     index++;
@@ -129,6 +133,7 @@ if (typeof document !== 'undefined') {
     [...el('stars').children].forEach(star => star.classList.remove('pop'));
     renderStars(); el('end').hidden = true; el('play').hidden = false; showPicture();
   }
+  el('hear').addEventListener('click', () => { if (!locked) WordAudio.playWord(round[index].word, 'en'); });
   el('again').addEventListener('click', event => { keyboard = event.detail === 0; start(); });
   start();
 }

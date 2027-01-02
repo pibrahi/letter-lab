@@ -1,11 +1,8 @@
 .game { position: relative; z-index: 1; width: 100%; height: 100dvh; padding: 8px; display: flex; flex-direction: column; align-items: center; }
 .topbar { flex: none; max-width: 760px; width: 100%; padding: 0 0 8px; margin: 0; gap: 4px; border-bottom: 2px solid var(--viridian); }
-.button, .modes button, .tile, .key { font-family: var(--font-mono); font-weight: 700; border: 3px solid var(--border2); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; }
+.button, .key { font-family: var(--font-mono); font-weight: 700; border: 3px solid var(--border2); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; }
 .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .home { width: 44px; height: 44px; font-size: 1.35rem; }
-.modes { display: flex; gap: 3px; }
-.modes button { min-height: 44px; padding: 4px 8px; font-size: .8rem; }
-.modes button[aria-pressed='true'] { background: var(--correct); color: var(--correct-txt); border-color: var(--correct-b); }
 .progress { font: 700 .8rem var(--font-mono); white-space: nowrap; }
 .play { flex: 1; min-height: 0; width: 100%; max-width: 760px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px; }
 .prompt { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; }
@@ -15,9 +12,6 @@
 .slot { width: 48px; height: 56px; border: 3px solid var(--border2); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--surface); font: 700 2rem var(--font-mono); }
 .slots.complete .slot { background: var(--correct); color: var(--correct-txt); border-color: var(--correct-b); }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 510px; }
-.tile { width: 64px; height: 64px; font-size: 2rem; }
-.tile[aria-disabled='true'] { opacity: .35; }
-.tile.hint { outline: 5px solid var(--present); outline-offset: 2px; }
 .choices.keyboard { display: flex; flex-direction: column; gap: 6px; width: min(100%, 560px); --key-gap: 4px; }
 .key-row { display: flex; justify-content: center; gap: var(--key-gap); width: 100%; }
 /* Middle row is inset by half a key on each side, like a real QWERTY keyboard. */
@@ -44,7 +38,6 @@
   .choices { flex: 1; }
   .word { font-size: 3rem; }
   .slot { width: 39px; height: 45px; font-size: 1.5rem; }
-  .tile { width: 52px; height: 52px; font-size: 1.5rem; }
   .key { height: 48px; font-size: 1.2rem; }
   .choices.keyboard { flex: 1.7; gap: 5px; }
   /* Quiz only: stack the speaker/answer above a full-width QWERTY keyboard so the 10 keys per row stay big. */
